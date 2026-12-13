@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sekant Intercept Rules | Sekant Security</title>
+    <meta
+      name="description"
+      content="Write Sekant Intercept YARA rules in plain language. Install the skill for Claude, ChatGPT and Gemini, then generate upload, download and clipboard policies."
+    />
+    <meta name="author" content="Sekant Security" />
+
+    <!-- Social media tags -->
+    <meta property="og:title" content="Sekant Intercept Rules" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sekantsecurity.com/intercept_skill.html" />
+    <meta property="og:image" content="https://sekantsecurity.com/sekant_image.png" />
+    <meta
+      property="og:description"
+      content="Write Sekant Intercept YARA rules in plain language. Install the skill for Claude, ChatGPT and Gemini."
+    />
+    <meta property="og:site_name" content="Sekant Security" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:title" content="Sekant Intercept Rules" />
+    <meta
+      name="twitter:description"
+      content="Write Sekant Intercept YARA rules in plain language. Install the skill for Claude, ChatGPT and Gemini."
+    />
+    <meta name="twitter:image" content="https://sekantsecurity.com/sekant_image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Search tags -->
+    <meta
+      name="description"
+      content="Write Sekant Intercept YARA rules in plain language. Install the skill for Claude, ChatGPT and Gemini, then generate upload, download and clipboard policies."
+    />
+    <meta name="keywords" content="Sekant, Intercept.js, YARA, Rules, AI Skill, Claude, ChatGPT, Gemini, DLP, Upload Policy, Clipboard" />
+
+    <!-- Font setup -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..28,100..900;1,14..28,100..900&display=swap"
+      rel="stylesheet"
+    />
+  <!-- analytics:start -->
+    <script>
+    /*
+     * First-party attribution.
+     *
+     * Injected into every page's <head> by build/analytics-inject.ts during
+     * `vite dev` and `vite build`.
+     *
+     * 1. Captures tracking parameters from the URL into a cookie on first visit.
+     * 2. Adds the stored parameters to links and CTA URLs, so attribution follows
+     *    the visitor onto the next page.
+     *
+     * Add new parameters to TRACKING_PARAMS - capture and link decoration both
+     * use that list.
+     *
+     * Behaviour:
+     *  - The cookie is written only on the hosts below, and only over https.
+     *  - First touch wins; an existing cookie is only updated when the URL carries
+     *    rdt_cid. URL values are then merged over the stored ones.
+     *  - Domain=sekantsecurity.com: one cookie shared by the apex, www and trial
+     *    hosts (browsers cannot scope a shared cookie to a subset of subdomains,
+     *    so other *.sekantsecurity.com hosts can read it too).
+     *  - Links are only decorated when they point at another host in
+     *    DECORATE_HOSTS; same-host links stay clean so internal navigation does not
+     *    restart GA4 sessions with campaign parameters.
+     *  - Scan results and URL evaluator pages run in passive mode: no cookie
+     *    writes and no link decoration, but URLs opened from JavaScript (the shared
+     *    header "Start Trial") still carry attribution.
+     */
+    (function () {
+      "use strict";
+
+      /** Query parameters that are captured and propagated. Add new ones here. */
+      var TRACKING_PARAMS = [
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_term",
+        "utm_content",
+        "rdt_cid",
+      ];
+
+      var ALLOWED_HOSTS = [
+        "sekantsecurity.com",
+        "www.sekantsecurity.com",
+        "trial.sekantsecurity.com",
+      ];
+      /** Destinations that may receive tracking parameters (subdomains included).
+       *  Only links to a *different* host are decorated; add hosts here. */
+      var DECORATE_HOSTS = [
+        "sekantsecurity.com",
+        "chrome.google.com",
+        "chromewebstore.google.com",
+        "addons.mozilla.org",
+        "microsoftedge.microsoft.com",
+      ];
+      /** Pages that must never carry attribution (no cookie, no link decoration). */
+      var NO_ATTRIBUTION_PATHS = [
+        "/scan-results",
+        "/scan-results.html",
+        "/url-evaluator",
+        "/url-evaluator.html",
+      ];
+      var COOKIE_NAME = "sekant_reddit_attribution";
+      var COOKIE_DOMAIN = "sekantsecurity.com";
+      var STORAGE_KEY = "sekant_reddit_attribution";
+      var CONSENT_KEY = "sekant_attribution_consent";
+      var MAX_AGE_SECONDS = 60 * 60 * 24 * 28; // 28 days - the Reddit ad credit window
+      var MAX_AGE_MS = MAX_AGE_SECONDS * 1000;
+      var MAX_PARAM_LENGTH = 256; // characters per stored value
+      var MAX_PAYLOAD_LENGTH = 3000; // encoded characters, well under the 4 KB cookie limit
+      var OVERRIDE_PARAM = "rdt_cid";
+      var SKIP_PROTOCOLS = ["mailto:", "tel:", "javascript:", "data:", "blob:"];
+
+      var location = window.location;
+      var hasOwn = Object.prototype.hasOwnProperty;
+
+      function isNoAttributionPath(pathname) {
+        var path = (pathname || "").replace(/\/+$/, "");
+        return NO_ATTRIBUTION_PATHS.indexOf(path || "/") !== -1;
+      }
+
+      function isTrackableHost(hostname) {
+        var host = (hostname || "").toLowerCase();
+
+        for (var i = 0; i < DECORATE_HOSTS.length; i++) {
+          var allowed = DECORATE_HOSTS[i];
+          if (host === allowed || host.slice(-(allowed.length + 1)) === "." + allowed) return true;
+        }
+
+        return false;
+      }
+
+      // Excluded pages run in passive mode: no cookie writes and no link decoration,
+      // but URLs opened from JavaScript (e.g. the shared header "Start Trial") still
+      // carry attribution.
+      var passive = isNoAttributionPath(location.pathname);
+
+      function hasKeys(object) {
+        for (var key in object) {
+          if (hasOwn.call(object, key)) return true;
+        }
+        return false;
+      }
+
+      function readCookie(name) {
+        var parts = document.cookie ? document.cookie.split(";") : [];
+        var prefix = name + "=";
+
+        for (var i = 0; i < parts.length; i++) {
+          var part = parts[i].replace(/^\s+/, "");
+          if (part.indexOf(prefix) !== 0) continue;
+
+          try {
+            return decodeURIComponent(part.slice(prefix.length));
+          } catch (e) {
+            return null; // malformed encoding - treat as missing
+          }
+        }
+
+        return null;
+      }
+
+      function writeCookie(value, expiresAt) {
+        var seconds = Math.max(0, Math.round(((expiresAt || Date.now() + MAX_AGE_MS) - Date.now()) / 1000));
+
+        if (seconds === 0) {
+          document.cookie =
+            COOKIE_NAME + "=; Path=/; Domain=" + COOKIE_DOMAIN + "; Max-Age=0; SameSite=Lax; Secure";
+          return;
+        }
+
+        document.cookie =
+          COOKIE_NAME +
+          "=" +
+          encodeURIComponent(value) +
+          "; Path=/; Domain=" +
+          COOKIE_DOMAIN +
+          "; Max-Age=" +
+          seconds +
+          "; SameSite=Lax; Secure";
+      }
+
+      /** The stored cookie as an object, or null when missing/corrupt/empty. */
+      function parseStoredCookie() {
+        var raw = readCookie(COOKIE_NAME);
+        if (!raw) return null;
+
+        try {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && hasKeys(parsed)) {
+            return parsed;
+          }
+        } catch (e) {
+          // Corrupt cookie - ignore it instead of failing.
+        }
+
+        return null;
+      }
+
+      function readStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return null;
+          if (!parsed.expiresAt || Date.now() > parsed.expiresAt) {
+            window.localStorage.removeItem(STORAGE_KEY);
+            return null;
+          }
+          if (!parsed.values || typeof parsed.values !== "object") return null;
+
+          return { values: parsed.values, expiresAt: parsed.expiresAt };
+        } catch (e) {
+          return null; // storage unavailable (private mode, blocked, ...)
+        }
+      }
+
+      function writeStorage(values, expiresAt) {
+        try {
+          window.localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ values: values, expiresAt: expiresAt || Date.now() + MAX_AGE_MS }),
+          );
+        } catch (e) {
+          // storage unavailable - the cookie remains the source of truth
+        }
+      }
+
+      function clearStorage() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // nothing to do
+        }
+      }
+
+      /** Explicit CMP/API decision > Google Consent Mode > granted (default). */
+      function getConsent() {
+        try {
+          var stored = window.localStorage.getItem(CONSENT_KEY);
+          if (stored === "granted" || stored === "denied") return stored;
+        } catch (e) {
+          // fall through to Consent Mode
+        }
+
+        return consentFromDataLayer() || "granted";
+      }
+
+      function consentFromDataLayer() {
+        var queue = window.dataLayer;
+        if (!queue || !queue.length) return null;
+
+        var signal = null;
+        for (var i = 0; i < queue.length; i++) {
+          var entry = queue[i];
+          if (!entry || entry[0] !== "consent") continue;
+
+          var settings = entry[2] || {};
+          if (settings.ad_storage) signal = settings.ad_storage;
+          else if (settings.analytics_storage) signal = settings.analytics_storage;
+        }
+
+        return signal === "granted" || signal === "denied" ? signal : null;
+      }
+
+      function hasConsent() {
+        return getConsent() !== "denied";
+      }
+
+      /** Keeps only the known parameters, in TRACKING_PARAMS order, capped in size. */
+      function pickKnown(source) {
+        var ordered = {};
+        if (!source) return ordered;
+
+        for (var i = 0; i < TRACKING_PARAMS.length; i++) {
+          var key = TRACKING_PARAMS[i];
+          var value = source[key];
+          if (!value) continue;
+
+          value = String(value);
+          if (value.length > MAX_PARAM_LENGTH) {
+            // Never truncate a click id - an altered id cannot be matched.
+            if (key === OVERRIDE_PARAM) continue;
+            value = value.slice(0, MAX_PARAM_LENGTH);
+          }
+
+          ordered[key] = value;
+        }
+
+        return ordered;
+      }
+
+      function encodedLength(payload) {
+        return encodeURIComponent(JSON.stringify(payload)).length;
+      }
+
+      /** Drops the least important utm_* values until the payload fits the cookie,
+       *  always keeping rdt_cid where possible. */
+      function fitPayload(values) {
+        var payload = pickKnown(values);
+
+        while (encodedLength(payload) > MAX_PAYLOAD_LENGTH) {
+          var removed = false;
+
+          for (var i = TRACKING_PARAMS.length - 1; i >= 0; i--) {
+            var key = TRACKING_PARAMS[i];
+            if (key === OVERRIDE_PARAM || !hasOwn.call(payload, key)) continue;
+            delete payload[key];
+            removed = true;
+            break;
+          }
+
+          if (!removed) {
+            delete payload[OVERRIDE_PARAM];
+            break;
+          }
+        }
+
+        return payload;
+      }
+
+      /** Cookie first, then the localStorage mirror; restores the cookie with the
+       *  remaining lifetime when the browser dropped it. */
+      function readAttribution(allowRestore) {
+        var cookie = parseStoredCookie();
+        if (cookie) return pickKnown(cookie);
+
+        var mirrored = readStorage();
+        if (!mirrored) return null;
+
+        var values = pickKnown(mirrored.values);
+        if (!hasKeys(values)) return null;
+
+        if (allowRestore) writeAttribution(values, mirrored.expiresAt);
+        return values;
+      }
+
+      function writeAttribution(values, expiresAt) {
+        var payload = fitPayload(values);
+        var expiry = expiresAt || Date.now() + MAX_AGE_MS;
+
+        writeCookie(JSON.stringify(payload), expiry);
+        writeStorage(payload, expiry);
+      }
+
+      function clearAttribution() {
+        if (readCookie(COOKIE_NAME)) {
+          document.cookie =
+            COOKIE_NAME + "=; Path=/; Domain=" + COOKIE_DOMAIN + "; Max-Age=0; SameSite=Lax; Secure";
+        }
+
+        clearStorage();
+      }
+
+      /** Removes the parameters we added, when consent is withdrawn. */
+      function removeAppliedParams(values) {
+        var anchors = document.querySelectorAll ? document.querySelectorAll("a[href]") : [];
+
+        for (var i = 0; i < anchors.length; i++) {
+          var href = anchors[i].getAttribute("href");
+          if (!href) continue;
+
+          var url;
+          try {
+            url = new URL(href, location.href);
+          } catch (e) {
+            continue;
+          }
+
+          var changed = false;
+          for (var j = 0; j < TRACKING_PARAMS.length; j++) {
+            var key = TRACKING_PARAMS[j];
+            if (values[key] && url.searchParams.get(key) === values[key]) {
+              url.searchParams.delete(key);
+              changed = true;
+            }
+          }
+
+          if (changed) anchors[i].setAttribute("href", url.toString());
+        }
+      }
+
+      /** Picks the known tracking parameters out of a query string. */
+      function fromSearch(search) {
+        var params = {};
+
+        new URLSearchParams(search).forEach(function (value, key) {
+          if (!value) return; // treat ?utm_source= / ?rdt_cid= as absent
+          if (TRACKING_PARAMS.indexOf(key) === -1) return;
+          params[key] = value;
+        });
+
+        return params;
+      }
+
+      /** Stored attribution, falling back to the current URL when nothing stored. */
+      function attributionParams() {
+        return pickKnown(readAttribution(!passive) || fromSearch(location.search));
+      }
+
+      /** Adds the stored tracking parameters to a URL. Returns it unchanged when
+       *  it is not a navigation target or already carries the parameters. */
+      function decorateUrl(rawUrl) {
+        if (!hasConsent()) return rawUrl;
+
+        var url;
+        try {
+          url = new URL(rawUrl, location.href);
+        } catch (e) {
+          return rawUrl;
+        }
+
+        if (url.protocol !== "http:" && url.protocol !== "https:") return rawUrl;
+
+        // Only other hosts receive attribution. Same-host links stay clean so
+        // internal navigation never restarts GA4 sessions with campaign params.
+        if (url.host === location.host) return rawUrl;
+        if (!isTrackableHost(url.hostname)) return rawUrl;
+
+        // Never send attribution to an excluded page.
+        if (isNoAttributionPath(url.pathname)) return rawUrl;
+
+        var params = attributionParams();
+        var changed = false;
+
+        for (var i = 0; i < TRACKING_PARAMS.length; i++) {
+          var key = TRACKING_PARAMS[i];
+          if (!params[key] || url.searchParams.has(key)) continue;
+          url.searchParams.set(key, params[key]);
+          changed = true;
+        }
+
+        return changed ? url.toString() : rawUrl;
+      }
+
+      function decorateLink(anchor) {
+        var href = anchor.getAttribute("href");
+        if (!href) return;
+
+        var lower = href.replace(/^\s+/, "").toLowerCase();
+        for (var i = 0; i < SKIP_PROTOCOLS.length; i++) {
+          if (lower.indexOf(SKIP_PROTOCOLS[i]) === 0) return;
+        }
+
+        var current = anchor.href; // absolute URL, already resolved by the browser
+        var decorated = decorateUrl(current);
+        if (decorated !== current) anchor.setAttribute("href", decorated);
+      }
+
+      function decorateLinks() {
+        var anchors = document.querySelectorAll ? document.querySelectorAll("a[href]") : [];
+        for (var i = 0; i < anchors.length; i++) decorateLink(anchors[i]);
+      }
+
+      function decorateNode(node) {
+        if (!node || node.nodeType !== 1) return; // element nodes only
+        if (node.tagName === "A" && node.getAttribute("href")) decorateLink(node);
+
+        if (!node.querySelectorAll) return;
+        var anchors = node.querySelectorAll("a[href]");
+        for (var i = 0; i < anchors.length; i++) decorateLink(anchors[i]);
+      }
+
+      function startLinkDecoration() {
+        decorateLinks();
+
+        // React (and dialogs) add links after DOMContentLoaded, so keep watching.
+        if (typeof MutationObserver !== "function" || !document.body) return;
+
+        new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            var added = mutations[i].addedNodes;
+            for (var j = 0; j < added.length; j++) decorateNode(added[j]);
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+
+      /** Stores the URL parameters (first touch wins). The 28-day window restarts
+       *  only on a new attributed landing, not on plain revisits. */
+      function capture() {
+        if (!hasConsent()) return;
+        if (ALLOWED_HOSTS.indexOf(location.hostname) === -1) return;
+        if (location.protocol !== "https:") return;
+
+        var params = fromSearch(location.search);
+        var existing = readAttribution(true);
+
+        if (existing && !params[OVERRIDE_PARAM]) return;
+        if (!hasKeys(params)) return;
+
+        var merged = existing || {};
+        for (var key in params) {
+          if (hasOwn.call(params, key)) merged[key] = params[key];
+        }
+
+        writeAttribution(merged);
+      }
+
+      var decorationStarted = false;
+
+      function onLinkClick(event) {
+        var target = event.target;
+        if (!target || !target.closest) return;
+
+        var anchor = target.closest("a[href]");
+        if (anchor) decorateLink(anchor);
+      }
+
+      function enableTracking() {
+        if (passive) return; // passive pages never capture or decorate anchors
+
+        capture();
+
+        if (!decorationStarted) {
+          decorationStarted = true;
+
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", startLinkDecoration);
+          } else {
+            startLinkDecoration();
+          }
+
+          // Catches links that appear after load (React updates, dialogs, etc.).
+          document.addEventListener("click", onLinkClick, true);
+          return;
+        }
+
+        decorateLinks();
+      }
+
+      function disableTracking() {
+        // Values may come from the cookie/mirror or, before any write, the URL.
+        var applied = readAttribution(false) || fromSearch(location.search);
+        clearAttribution();
+        if (hasKeys(applied) && !passive) removeAppliedParams(applied);
+      }
+
+      function recordConsent(decision) {
+        try {
+          window.localStorage.setItem(CONSENT_KEY, decision);
+        } catch (e) {
+          // storage unavailable
+        }
+
+        if (decision === "denied") disableTracking();
+        else enableTracking();
+      }
+
+      /** Reacts to CMP / Consent Mode signals and cross-tab consent changes. */
+      function watchConsent() {
+        window.addEventListener("sekant:consent", function (event) {
+          var granted = event && event.detail && event.detail.granted;
+          if (typeof granted === "boolean") recordConsent(granted ? "granted" : "denied");
+        });
+
+        window.addEventListener("storage", function (event) {
+          if (!event || event.key !== CONSENT_KEY) return;
+          if (getConsent() === "denied") disableTracking();
+          else enableTracking();
+        });
+
+        window.addEventListener("load", function () {
+          // gtm.js has loaded by now: observe future Consent Mode updates.
+          var queue = window.dataLayer;
+          if (queue && typeof queue.push === "function" && !queue.push.__sekantWrapped) {
+            var originalPush = queue.push;
+
+            var wrapped = function () {
+              var entry = arguments[0];
+              var result = originalPush.apply(queue, arguments);
+
+              if (entry && entry[0] === "consent") {
+                if (getConsent() === "denied") disableTracking();
+                else enableTracking();
+              }
+
+              return result;
+            };
+
+            wrapped.__sekantWrapped = true;
+            queue.push = wrapped;
+          }
+
+          if (getConsent() === "denied") disableTracking();
+          else enableTracking();
+        });
+      }
+
+      // Exposed so app code and tag managers can decorate URLs themselves.
+      window.sekantTracking = {
+        TRACKING_PARAMS: TRACKING_PARAMS.slice(),
+        params: attributionParams,
+        decorateUrl: decorateUrl,
+        consent: getConsent,
+        setConsent: function (granted) {
+          recordConsent(granted ? "granted" : "denied");
+        },
+        clear: function () {
+          disableTracking();
+        },
+      };
+
+      // Decorate URLs opened from JavaScript too (CTA buttons, window.open).
+      var nativeWindowOpen = window.open;
+      if (typeof nativeWindowOpen === "function") {
+        window.open = function (url, target, features) {
+          return nativeWindowOpen.call(window, url ? decorateUrl(String(url)) : url, target, features);
+        };
+      }
+
+      if (hasConsent()) enableTracking();
+      else disableTracking();
+
+      watchConsent();
+    })();
+    </script>
+
+    <!--
+      Shared analytics tags (GTM + Reddit Pixel).
+
+      Injected into every page's <head> by build/analytics-inject.ts, but ONLY in
+      production builds - local dev and tests get an inert stub so they never send
+      traffic to the real campaign. Identifiers are filled in from
+      build/analytics-policy.ts (override with VITE_GTM_ID / VITE_REDDIT_PIXEL_ID).
+    -->
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWTVMLSN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
+    <!-- Reddit Pixel -->
+    <script>
+      !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];var t=d.createElement("script");t.src="https://www.redditstatic.com/ads/pixel.js?pixel_id=a2_k4b38oemfl5p",t.async=!0;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(t,s)}}(window,document);rdt('init','a2_k4b38oemfl5p');rdt('track', 'PageVisit');
+    </script>
+    <!-- DO NOT MODIFY UNLESS TO REPLACE A USER IDENTIFIER -->
+    <!-- End Reddit Pixel -->
+    <!-- analytics:end -->
+    <script type="module" crossorigin src="/assets/main-Byg8IvA6.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-3CpjXleG.css">
+  </head>
+
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

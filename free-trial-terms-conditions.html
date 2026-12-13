@@ -634,7 +634,14 @@
     })();
     </script>
 
-    <!-- Shared analytics tags (GTM + Reddit Pixel). Injected into every page's <head> by build/analytics-inject.ts - edit here only. -->
+    <!--
+      Shared analytics tags (GTM + Reddit Pixel).
+
+      Injected into every page's <head> by build/analytics-inject.ts, but ONLY in
+      production builds - local dev and tests get an inert stub so they never send
+      traffic to the real campaign. Identifiers are filled in from
+      build/analytics-policy.ts (override with VITE_GTM_ID / VITE_REDDIT_PIXEL_ID).
+    -->
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWTVMLSN"></script>
