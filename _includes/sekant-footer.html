@@ -1,0 +1,54 @@
+{%- comment -%}
+  PROTOTYPE Sekant-branded footer (mirrors Footer.tsx in ../sekant-web-shield).
+  Toggle off with `sekant_prototype_markup: false` in _config.yml to fall back
+  to Minima's stock footer markup.
+{%- endcomment -%}
+<footer class="site-footer h-card">
+  <data class="u-url" href="{{ "/" | relative_url }}"></data>
+  <div class="wrapper">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-row">
+          <svg class="site-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+            <path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.7 82.8c22 9.3 38.4 31 38.3 57.2c-.5 99.2-41.3 280.7-213.6 363.2c-16.7 8-36.1 8-52.8 0C57.3 420.7 16.5 239.2 16 140c-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.8 1 251.4 0 256 0z"/>
+          </svg>
+          <span class="footer-brand-name">Sekant</span>
+        </div>
+        <p>De-risk Web Browsing with Embedded Runtime Intelligence</p>
+      </div>
+
+      <div class="footer-col-block">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="https://trial.sekantsecurity.com" target="_blank" rel="noopener noreferrer">Free Business Trial</a></li>
+          <li><a href="https://chrome.google.com/webstore/detail/ldlclgojeaagepkjahamhdpbjmhicgcc" target="_blank" rel="noopener noreferrer">Free Consumer Extension</a></li>
+          <li><a href="https://github.com/rishi-sekantsec/management-console" target="_blank" rel="noopener noreferrer">Management Console</a></li>
+          <li><a href="https://github.com/rishi-sekantsec/sekant-intercept-js" target="_blank" rel="noopener noreferrer">Open-Source Intercept.js</a></li>
+          <li><a href="{{ "/intercept_skill.html" | relative_url }}">Open-Source Intercept.js AI Skill</a></li>
+          <li><a href="{{ "/url-evaluator.html" | relative_url }}">Online Scanner</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col-block">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="mailto:support@sekantsecurity.com">Support</a></li>
+          <li><a href="{{ "/privacy.html" | relative_url }}">Privacy</a></li>
+          <li><a href="{{ "/license.html" | relative_url }}">Terms</a></li>
+          <li><a href="{{ "/blog/" | relative_url }}">Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col-block">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="mailto:info@sekantsecurity.com">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ "now" | date: "%Y" }} Sekant Security. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

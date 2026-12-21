@@ -1,0 +1,31 @@
+{%- comment -%}
+  PROTOTYPE Sekant-branded header (mirrors Header.tsx in ../sekant-web-shield).
+  Toggle off with `sekant_prototype_markup: false` in _config.yml to fall back
+  to Minima's stock header markup.
+{%- endcomment -%}
+<header class="site-header" role="banner">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" rel="author" href="{{ "/" | relative_url }}">
+        <svg class="site-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+          <path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.7 82.8c22 9.3 38.4 31 38.3 57.2c-.5 99.2-41.3 280.7-213.6 363.2c-16.7 8-36.1 8-52.8 0C57.3 420.7 16.5 239.2 16 140c-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.8 1 251.4 0 256 0z"/>
+        </svg>
+        <span>Sekant</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <div class="trigger">
+          <a class="page-link" href="{{ "/index.html#how-sekant-works" | relative_url }}">Overview</a>
+          <a class="page-link" href="{{ "/index.html#use-cases" | relative_url }}">Use Cases</a>
+          <a class="page-link" href="https://github.com/rishi-sekantsec/management-console" target="_blank" rel="noopener noreferrer">Console</a>
+          <a class="page-link" href="https://github.com/rishi-sekantsec/sekant-intercept-js" target="_blank" rel="noopener noreferrer">Intercept.js</a>
+        </div>
+      </nav>
+
+      <a class="sekant-cta" href="https://trial.sekantsecurity.com" target="_blank" rel="noopener noreferrer">
+        <span class="sekant-cta-label">Start Trial</span>
+        <span class="sekant-cta-note">No card required</span>
+      </a>
+    </div>
+  </div>
+</header>

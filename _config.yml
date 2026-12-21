@@ -39,6 +39,12 @@ plugins:
 minima:
   include_seo: true
 
+# Prototype: Sekant-branded blog header/footer markup (mirrors Header.tsx /
+# Footer.tsx in ../sekant-web-shield). Set to false (and restart Jekyll) to
+# revert to Minima's stock header/footer markup; the color/font theme in
+# assets/main.scss still applies either way.
+sekant_prototype_markup: true
+
 # Google Analytics
 # google_analytics: G-MWPHCLCS97
 

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang | default: "en" }}">
+
+  {%- include head.html -%}
+
+  <body>
+
+    {%- comment -%}
+      Site-level copy of Minima's default layout. It only exists so the
+      prototype header/footer markup (sekant_prototype_markup in _config.yml)
+      can be toggled off without deleting any files.
+    {%- endcomment -%}
+    {%- if site.sekant_prototype_markup -%}
+      {%- include sekant-header.html -%}
+    {%- else -%}
+      {%- include header.html -%}
+    {%- endif -%}
+
+    <main class="page-content" aria-label="Content">
+      <div class="wrapper">
+        {{ content }}
+      </div>
+    </main>
+
+    {%- if site.sekant_prototype_markup -%}
+      {%- include sekant-footer.html -%}
+    {%- else -%}
+      {%- include footer.html -%}
+    {%- endif -%}
+
+  </body>
+
+</html>

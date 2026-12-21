@@ -1,0 +1,527 @@
+// Sekant blog theme overrides — imported after minima from assets/main.scss.
+// Tokens mirror ../sekant-web-shield/src/index.css (the main site theme).
+
+// Surfaces
+$sk-canvas:   #06090E; // --canvas / --background
+$sk-panel:    #0E121B; // --panel (footer / mobile nav)
+$sk-card:     #121621; // --card
+$sk-border:   #202532; // --border / --input
+$sk-mint:     #00E087; // --mint / --primary
+$sk-mint-fg:  #06090E; // --mint-foreground
+$sk-muted-fg: #97A3B4; // --muted-foreground
+
+// Prism palette used by code blocks on the main site (assets/main-*.css)
+$sk-code-bg:   #2D2D2D;
+$sk-mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+$sk-radius: 6px; // --radius: 0.375rem
+
+// Translucent whites used by the main site (white/80, white/70, white/60, white/10)
+$sk-white-80: rgba(255, 255, 255, 0.8);
+$sk-white-60: rgba(255, 255, 255, 0.6);
+$sk-white-10: rgba(255, 255, 255, 0.1);
+$sk-white-05: rgba(255, 255, 255, 0.05);
+
+// ---------------------------------------------------------------
+// Base typography
+// ---------------------------------------------------------------
+body {
+  background-color: $sk-canvas;
+  color: #fff;
+  font-feature-settings: "ss01", "cv11";
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: $sk-mint;
+
+  &:visited {
+    color: $sk-mint;
+  }
+
+  &:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $sk-mint;
+    outline-offset: 2px;
+  }
+}
+
+::selection {
+  background-color: rgba($sk-mint, 0.3);
+  color: #fff;
+}
+
+// ---------------------------------------------------------------
+// Header — mirrors Header.tsx (sticky, blurred canvas, white/10 rule)
+// ---------------------------------------------------------------
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-top: 0;
+  border-bottom: 1px solid $sk-white-10;
+  background-color: rgba($sk-canvas, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.site-title,
+.site-title:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: $sk-mint; // Header.tsx applies `text-primary` to icon + brand label
+  font-size: 1.5rem; // matches the main site's text-2xl brand label
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.site-title:hover {
+  color: $sk-mint;
+  text-decoration: none;
+}
+
+.site-logo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: $sk-mint;
+}
+
+// Header layout — mirrors Header.tsx: brand left, links centered, CTA right
+.site-header-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1rem 0; // py-4 on the main site
+
+  .site-title {
+    justify-self: start;
+    line-height: 1.2;
+  }
+
+  .site-nav {
+    justify-self: center;
+    line-height: 1.5;
+  }
+
+  .site-nav .page-link:not(:last-child) {
+    margin-right: 2.5rem; // main site uses space-x-10 (40px)
+  }
+
+  > .sekant-cta {
+    justify-self: end;
+  }
+}
+
+.site-nav {
+  .page-link {
+    color: $sk-white-80;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color 0.15s ease;
+
+    &:visited {
+      color: $sk-white-80;
+    }
+
+    &:hover {
+      color: $sk-mint;
+      text-decoration: none;
+    }
+  }
+}
+
+// "Start Trial" button — mirrors FreeTrialButton in src/hooks/common.tsx
+// (large variant, two lines: label + "No card required" note)
+.sekant-cta {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 1.75rem;
+  background-color: $sk-mint;
+  color: $sk-mint-fg;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  border-radius: 0;
+  vertical-align: middle;
+  transition: background-color 0.15s ease;
+
+  &:visited {
+    color: $sk-mint-fg;
+  }
+
+  &:hover {
+    color: $sk-mint-fg;
+    background-color: rgba($sk-mint, 0.9);
+    text-decoration: none;
+  }
+}
+
+.sekant-cta-label {
+  line-height: 1.25;
+}
+
+.sekant-cta-note {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  opacity: 0.7;
+}
+
+@include media-query($on-palm) {
+  .site-nav {
+    background-color: $sk-panel;
+    border: 1px solid $sk-white-10;
+    border-radius: $sk-radius;
+
+    .menu-icon > svg {
+      fill: #fff;
+    }
+  }
+
+  .sekant-cta {
+    padding: 0.5rem 1rem;
+  }
+}
+
+// Prototype header: hide nav links below md (mirrors main site's `hidden md:flex`)
+@media screen and (max-width: 767px) {
+  .site-header-inner {
+    grid-template-columns: 1fr auto;
+
+    .site-nav {
+      display: none;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Footer — mirrors Footer.tsx (panel band, white/10 rule, muted links)
+// ---------------------------------------------------------------
+.site-footer {
+  background-color: $sk-panel;
+  border-top: 1px solid $sk-white-10;
+  color: $sk-white-60;
+  padding: 3rem 0;
+
+  a {
+    color: $sk-white-60;
+
+    &:visited {
+      color: $sk-white-60;
+    }
+
+    &:hover {
+      color: $sk-mint;
+      text-decoration: none;
+    }
+  }
+}
+
+// Minima's stock footer markup (used when sekant_prototype_markup is false)
+.footer-heading {
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.footer-col-wrapper {
+  color: $sk-white-60;
+}
+
+// Prototype footer markup (see _includes/sekant-footer.html)
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+
+  @include media-query($on-laptop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include media-query($on-palm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.footer-brand-name {
+  color: $sk-mint; // Footer.tsx applies `text-primary` to icon + brand label
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.footer-brand-row .site-logo {
+  width: 24px; // footer icon is h-6 w-6 on the main site
+  height: 24px;
+}
+
+.footer-col-block {
+  h4 {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  ul {
+    list-style: none;
+    margin-left: 0;
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.footer-bottom {
+  border-top: 1px solid $sk-white-10;
+  padding-top: 2rem;
+  text-align: center;
+
+  p {
+    margin-bottom: 0;
+  }
+}
+
+// ---------------------------------------------------------------
+// Post / page content
+// ---------------------------------------------------------------
+.page-content {
+  padding: 3rem 0;
+}
+
+.post-header {
+  margin-bottom: 2rem;
+}
+
+.post-title {
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  max-width: 56rem; // mirrors the main site's max-w-4xl headline measure
+}
+
+.post-meta {
+  color: $sk-white-60;
+}
+
+.post-content {
+  color: #fff;
+
+  // Reading measure — scoped to post bodies (Microformats `.e-content`),
+  // not the /blog/ index which shares `.post-content` but renders a list.
+  // 48rem = 768px mirrors the main site's `max-w-3xl` text column; media
+  // (images, code blocks, tables) stays unconstrained and uses the full
+  // width of the widened wrapper.
+  &.e-content {
+    > p,
+    > ul,
+    > ol,
+    > blockquote,
+    > h2,
+    > h3,
+    > h4,
+    > h5,
+    > h6 {
+      max-width: 48rem;
+    }
+
+    // Kramdown wraps markdown images in <p>; let image paragraphs span the
+    // full container so wide screenshots benefit from the wider wrapper.
+    > p:has(> img) {
+      max-width: none;
+    }
+  }
+
+  img {
+    border: 1px solid $sk-white-10;
+    border-radius: $sk-radius;
+  }
+
+  figcaption {
+    color: $sk-muted-fg;
+  }
+
+  hr {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid $sk-white-10;
+  }
+
+  blockquote {
+    color: $sk-muted-fg;
+    background-color: $sk-white-05;
+    border-left: 4px solid $sk-mint;
+    border-radius: 0 $sk-radius $sk-radius 0;
+    padding: 1rem 1.25rem;
+    letter-spacing: normal;
+    font-style: normal;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  table {
+    color: #fff;
+    border: 1px solid $sk-border;
+
+    tr:nth-child(even) {
+      background-color: $sk-white-05;
+    }
+
+    th,
+    td {
+      border: 1px solid $sk-border;
+    }
+
+    th {
+      background-color: $sk-card;
+      border-color: $sk-border;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Code blocks — override Minima's light theme with the dark Prism look
+// ---------------------------------------------------------------
+pre,
+code {
+  font-family: $sk-mono-font;
+}
+
+code {
+  background-color: $sk-white-05;
+  border: 1px solid $sk-border;
+  border-radius: 4px;
+  color: #fff;
+}
+
+pre {
+  background-color: $sk-code-bg;
+  border: 1px solid $sk-border;
+  border-radius: $sk-radius;
+  padding: 1em;
+  color: #ccc;
+
+  > code {
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    padding: 0;
+  }
+}
+
+.highlight {
+  background: $sk-code-bg;
+  color: #ccc;
+  border-radius: $sk-radius;
+
+  .highlighter-rouge & {
+    background: $sk-code-bg;
+  }
+
+  // Token colors mirror the Prism theme embedded in assets/main-*.css
+  .c, .cm, .c1, .cs, .cd {
+    color: #999;
+    font-style: italic;
+  }
+
+  .err {
+    color: #e2777a;
+    background-color: transparent;
+  }
+
+  .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow {
+    color: #cc99cd;
+  }
+
+  .o {
+    color: #67cdcc;
+  }
+
+  .s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sr, .sx, .ss {
+    color: #7ec699;
+  }
+
+  .m, .mf, .mh, .mi, .mo, .il, .nf, .fm {
+    color: #f08d49;
+  }
+
+  .nb {
+    color: #cc99cd;
+  }
+
+  .nc, .nn, .no, .na, .nd {
+    color: #f8c555;
+  }
+
+  .nv, .vc, .vg, .vi {
+    color: #7ec699;
+  }
+
+  .nt {
+    color: #e2777a;
+  }
+
+  .gh, .gu {
+    color: #fff;
+  }
+
+  .gp {
+    color: #999;
+  }
+
+  .gd {
+    color: #e2777a;
+    background-color: transparent;
+  }
+
+  .gi {
+    color: #7ec699;
+    background-color: transparent;
+  }
+
+  .gs {
+    font-weight: 700;
+  }
+
+  .ge {
+    font-style: italic;
+  }
+
+  .w {
+    color: transparent;
+  }
+}
